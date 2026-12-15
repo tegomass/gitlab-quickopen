@@ -163,5 +163,61 @@ class Http(unittest.TestCase):
             self.assertFalse(app.host_allowed(h), h)
 
 
+KEY = "k" * 20 + "_-AbC0123456789xyz"
+
+
+class Remote(Http):
+    """Same server, with an access key: what a VPS or Render deployment runs."""
+
+    def setUp(self):
+        self.saved = app.ACCESS_KEY, app.HOST_CHECK
+        app.ACCESS_KEY, app.HOST_CHECK = KEY, False
+
+    def tearDown(self):
+        app.ACCESS_KEY, app.HOST_CHECK = self.saved
+
+    # the local-mode tests of Http do not apply here
+    test_suggest = test_opensearch_description = test_home_links_opensearch = None
+    test_foreign_host_refused = None
+
+    def test_keyed_suggest(self):
+        status, _, body = self.get(f"/k/{KEY}/suggest?q=pgsi", host="quickopen.example.com")
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body)[1][0],
+                         "Payment_Gateway_Service_Infrastructure/Payment_Gateway_Service_Infrastructure")
+
+    def test_without_or_wrong_key_is_404(self):
+        for path in ("/suggest?q=pgs", "/go?q=pgs", "/", "/opensearch.xml", f"/k/{KEY[:-1]}/suggest?q=a",
+                     f"/k/{KEY}x/suggest?q=a", "/k//suggest?q=a", f"/K/{KEY}/suggest?q=a"):
+            self.assertEqual(self.get(path, host="quickopen.example.com")[0], 404, path)
+
+    def test_bare_health_reveals_nothing(self):
+        status, _, body = self.get("/health", host="quickopen.example.com")
+        self.assertEqual((status, json.loads(body)), (200, {"status": "ok"}))
+        status, _, body = self.get(f"/k/{KEY}/health", host="quickopen.example.com")
+        self.assertIn("projects", json.loads(body))
+
+    def test_urls_use_forwarded_https_and_key(self):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        c.request("GET", f"/k/{KEY}/opensearch.xml",
+                  headers={"Host": "quickopen.example.com", "X-Forwarded-Proto": "https"})
+        body = c.getresponse().read().decode()
+        self.assertIn(f'template="https://quickopen.example.com/k/{KEY}/suggest?q={{searchTerms}}"', body)
+
+    def test_home_redirects_to_slash_and_shows_urls(self):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        c.request("GET", f"/k/{KEY}", headers={"Host": "q.example"})
+        r = c.getresponse()
+        self.assertEqual((r.status, r.getheader("Location")), (302, f"/k/{KEY}/"))
+        body = self.get(f"/k/{KEY}/", host="q.example")[2]
+        self.assertIn(f"http://q.example/k/{KEY}/suggest?q={{query}}", body)
+        self.assertIn("treat them like a password", body)
+
+    def test_key_format(self):
+        self.assertTrue(app.KEY_PATTERN.fullmatch(KEY))
+        for bad in ("short", "x" * 31, "a" * 31 + "/", "a" * 40 + "+"):
+            self.assertFalse(app.KEY_PATTERN.fullmatch(bad), bad)
+
+
 if __name__ == "__main__":
     unittest.main()

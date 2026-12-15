@@ -3,7 +3,7 @@
 # gitlab-quickopen
 
 **Jump to any GitLab project from your launcher or browser, in a few keystrokes.**<br>
-Fuzzy, acronym-aware search suggestions for gitlab.com or your self-hosted GitLab, served locally.
+Fuzzy, acronym-aware search suggestions for gitlab.com or your self-hosted GitLab, served from your PC or your own server.
 
 [![CI](https://github.com/tegomass/gitlab-quickopen/actions/workflows/ci.yml/badge.svg)](https://github.com/tegomass/gitlab-quickopen/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/tegomass/gitlab-quickopen)](https://github.com/tegomass/gitlab-quickopen/releases/latest)
@@ -15,7 +15,9 @@ Fuzzy, acronym-aware search suggestions for gitlab.com or your self-hosted GitLa
 ![Zero dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)
 [![Docker image](https://img.shields.io/badge/ghcr.io-gitlab--quickopen-2496ED?logo=docker&logoColor=white)](https://github.com/tegomass/gitlab-quickopen/pkgs/container/gitlab-quickopen)
 ![Token: read-only](https://img.shields.io/badge/token-read__api_only-blueviolet)
-![Runs locally](https://img.shields.io/badge/runs_on-127.0.0.1-555)
+![Runs locally or on your server](https://img.shields.io/badge/runs_on-localhost_|_your_server-555)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/tegomass/gitlab-quickopen)
 
 ![gitlab-quickopen demo: typing pgs suggests Payment_Gateway_Service_Infrastructure first, then graph man, tfmod and web](docs/demo.gif)
 
@@ -42,7 +44,8 @@ It also learns: the projects you open most come first among equally good matches
 - **Instant**: the project list is kept in memory (a few ms per query) and refreshed every hour.
 - **Enter jumps straight to the project** when there is one best match, otherwise to GitLab search.
 - **Read-only token**: needs only `read_api`, which can never write to GitLab.
-- **Private**: listens on 127.0.0.1 only, refuses foreign `Host` headers (DNS rebinding), logs no queries, talks to nothing but your GitLab.
+- **Private**: on your PC it listens on 127.0.0.1 only and refuses foreign `Host` headers (DNS rebinding); on a server it answers only behind a secret access key, over HTTPS. No query logs, no calls to anything but your GitLab.
+- **Runs anywhere**: a local Docker container, any VPS with one command (`./deploy.sh`, automatic HTTPS), or Render with one click.
 - **Token expiry warning** as the first suggestion, 14 days before your token expires.
 - **One Python file, no dependencies**, in a small read-only, non-root container.
 
@@ -84,6 +87,34 @@ It restarts with Docker. The first load takes one or two seconds per hundred pro
 
 **Without Docker:** `GITLAB_TOKEN=... CACHE_PATH=./projects.json python app.py` (Python 3.13, nothing to install), port 8000.
 
+## Host it on a server
+
+Rather not run Docker on your PC? Host gitlab-quickopen on a server and use it from every machine. Launchers and browsers can only call a URL, without a password or header, so a server instance answers only under a secret path: `https://quickopen.example.com/k/<access key>/suggest?q=…`. Anything else gets a 404.
+
+### Any VPS, with automatic HTTPS
+
+Needs a Linux server with Docker and the Compose plugin, ports 80 and 443 open, and a DNS name pointing to it.
+
+```sh
+git clone https://github.com/tegomass/gitlab-quickopen.git
+cd gitlab-quickopen
+./deploy.sh
+```
+
+`deploy.sh` asks for the domain, your GitLab URL and token (hidden), generates the access key, writes `.env` (readable by you only) and starts gitlab-quickopen behind [Caddy](https://caddyserver.com/), which gets and renews a Let's Encrypt certificate by itself (`compose.vps.yaml`). It then prints your search and suggestion URLs. Run it again to update: it keeps `.env`, pulls the new image and restarts.
+
+### Render, in one click
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/tegomass/gitlab-quickopen)
+
+Fill in `GITLAB_URL`, `GITLAB_TOKEN` and `ACCESS_KEY` (generate one with `python -c "import secrets; print(secrets.token_urlsafe(32))"`), then open `https://<your-service>.onrender.com/k/<ACCESS_KEY>/` for your URLs. On Render's free plan the service sleeps after 15 minutes without requests: the first suggestion after a pause takes a while, and the project list is reloaded from GitLab (a few seconds). A paid instance stays awake.
+
+### Anywhere else
+
+Run the image `ghcr.io/tegomass/gitlab-quickopen:1` (port 8000) behind any HTTPS reverse proxy, with `ACCESS_KEY` set. The proxy should pass `Host` and `X-Forwarded-Proto`, or set `PUBLIC_URL`. Mount `/data` to keep the project cache and open counts across restarts.
+
+Your URLs: open `https://<your host>/k/<ACCESS_KEY>/`, the page lists them ready to copy.
+
 ## Configuration
 
 Set in `.env`:
@@ -97,11 +128,16 @@ Set in `.env`:
 | `REFRESH_SECONDS` | `3600` | project list refresh interval |
 | `MAX_RESULTS` | `10` | suggestions returned |
 | `TOKEN_WARN_DAYS` | `14` | days before expiry when the warning suggestion appears |
-| `ALLOWED_HOSTS` | `127.0.0.1,localhost,[::1]` | host names accepted in requests |
+| `ALLOWED_HOSTS` | `127.0.0.1,localhost,[::1]` | host names accepted in requests (checked in local mode, or whenever set) |
+| `ACCESS_KEY` | (none) | server mode: every endpoint moves under `/k/<ACCESS_KEY>/`; 32+ characters of `A-Z a-z 0-9 _ -` |
+| `PUBLIC_URL` | from the request | base URL shown in the pages, e.g. `https://quickopen.example.com` |
+| `DOMAIN` | (none) | `compose.vps.yaml` only: the name Caddy gets a certificate for |
 
 Self-hosted GitLab behind a private certificate authority: mount the CA bundle into the container and set `SSL_CERT_FILE` to its path.
 
 ## Endpoints
+
+On a server, all of these are under `/k/<ACCESS_KEY>`, except a bare `/health` that only answers `{"status": "ok"}` for uptime monitors.
 
 | Endpoint | Returns |
 | --- | --- |
@@ -109,7 +145,7 @@ Self-hosted GitLab behind a private certificate authority: mount the CA bundle i
 | `/go?q=...` | redirect to the project (exact path or single best match, counted as an open), else to GitLab search |
 | `/health` | version, project count, last refresh, last error, token expiry (503 until the first list is loaded) |
 | `/opensearch.xml` | OpenSearch description for browsers |
-| `/` | a search box that advertises the OpenSearch description |
+| `/` | a search box, the URLs to set in your launcher, and the OpenSearch link |
 
 ## How ranking works
 
@@ -128,7 +164,9 @@ Several words must all match. Within the same level, the projects you open most 
 ## Security
 
 - The token needs `read_api` only. It cannot write anything, but it can read whatever you can read through the API, code included: keep `.env` private and give the token an expiry. GitLab may tick the `self_rotate` scope by default; untick it if you do not want the token to be able to replace itself.
-- The port is bound to 127.0.0.1, and requests with any other `Host` header are refused, so a web page cannot read your project list through DNS rebinding.
+- **On your PC**, the port is bound to 127.0.0.1, and requests with any other `Host` header are refused, so a web page cannot read your project list through DNS rebinding.
+- **On a server**, the token lives on that server, and anyone who has your URL can list your projects and see your open counts (not your code). Treat the URL like a password, serve it over HTTPS only, and if it leaks, set a new `ACCESS_KEY` and restart. The key is compared in constant time, pages send no `Referer`, and the Caddy setup keeps no access log, since URLs contain the key.
+- One instance serves one GitLab user: everyone with the URL sees that user's projects. Give each person their own instance.
 - Queries are not logged.
 
 ## Development

@@ -1,0 +1,14 @@
+# Render Blueprint: the "Deploy to Render" button in the README reads this file.
+services:
+  - type: web
+    name: gitlab-quickopen
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GITLAB_URL
+        sync: false   # https://gitlab.com or your self-hosted GitLab
+      - key: GITLAB_TOKEN
+        sync: false   # personal access token, read_api scope only
+      - key: ACCESS_KEY
+        sync: false   # 32+ characters of A-Z a-z 0-9 _ -

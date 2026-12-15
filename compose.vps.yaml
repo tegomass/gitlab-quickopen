@@ -1,0 +1,36 @@
+# gitlab-quickopen on a server, behind Caddy (automatic HTTPS).
+# Needs in .env: DOMAIN, GITLAB_TOKEN, ACCESS_KEY (and GITLAB_URL for a self-hosted GitLab).
+# Easiest: ./deploy.sh, which writes .env and starts this file.
+services:
+  app:
+    image: ${IMAGE:-ghcr.io/tegomass/gitlab-quickopen:1}
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ACCESS_KEY: ${ACCESS_KEY:?set ACCESS_KEY in .env (./deploy.sh generates one)}
+    volumes:
+      - cache:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  cache:
+  caddy_data:
+  caddy_config:

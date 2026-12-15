@@ -1,17 +1,18 @@
 """gitlab-quickopen: fuzzy search suggestions for your GitLab projects, for Listary, browsers
 and any other OpenSearch client.
 
-Endpoints:
+Endpoints (under /k/<ACCESS_KEY> when an access key is set, for hosting on a server):
   /suggest?q=...    OpenSearch suggestions: ["q", ["group/project", ...]]
   /go?q=...         redirect to the project (exact path or single best match), else GitLab search
   /health           JSON status: project count, last refresh, token expiry
   /opensearch.xml   OpenSearch description, to add gitlab-quickopen as a browser search engine
-  /                 small page that advertises it
+  /                 search box, the URLs to set in a launcher, and the OpenSearch link
 
 Standard library only. Configuration through environment variables (see .env.example).
 """
 
 import datetime as dt
+import hmac
 import json
 import math
 import os
@@ -24,18 +25,32 @@ import urllib.request
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
-GITLAB_URL = os.environ.get("GITLAB_URL", "https://gitlab.com").rstrip("/")
+def env(name, default):
+    """Environment variable, the default when unset or empty (hosting forms often send empty values)."""
+    return os.environ.get(name, "").strip() or default
+
+
+GITLAB_URL = env("GITLAB_URL", "https://gitlab.com").rstrip("/")
 GITLAB_TOKEN = os.environ.get("GITLAB_TOKEN", "")
-REFRESH_SECONDS = int(os.environ.get("REFRESH_SECONDS", "3600"))
-CACHE_PATH = os.environ.get("CACHE_PATH", "/data/projects.json")
-PORT = int(os.environ.get("PORT", "8000"))
-MEMBERSHIP = os.environ.get("GITLAB_MEMBERSHIP", "true").lower() not in ("false", "0", "no")
-MAX_RESULTS = int(os.environ.get("MAX_RESULTS", "10"))
-TOKEN_WARN_DAYS = int(os.environ.get("TOKEN_WARN_DAYS", "14"))
+REFRESH_SECONDS = int(env("REFRESH_SECONDS", "3600"))
+CACHE_PATH = env("CACHE_PATH", "/data/projects.json")
+PORT = int(env("PORT", "8000"))
+MEMBERSHIP = env("GITLAB_MEMBERSHIP", "true").lower() not in ("false", "0", "no")
+MAX_RESULTS = int(env("MAX_RESULTS", "10"))
+TOKEN_WARN_DAYS = int(env("TOKEN_WARN_DAYS", "14"))
+# Remote mode: every endpoint lives under /k/<ACCESS_KEY>/, anything else is a 404 (except a
+# bare /health for uptime checks). Launchers and browsers only call URLs, so the key is in the URL.
+ACCESS_KEY = os.environ.get("ACCESS_KEY", "").strip()
+KEY_PATTERN = re.compile(r"[A-Za-z0-9_-]{32,}")
+# Public base URL (e.g. https://quickopen.example.com) for the URLs the service shows; by default
+# it is taken from the request (Host and X-Forwarded-Proto).
+PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 # Host names the service answers to. Anything else is refused, so a web page cannot read the
-# project list through DNS rebinding (a hostile domain re-pointed to 127.0.0.1).
+# project list through DNS rebinding (a hostile domain re-pointed to 127.0.0.1). Checked when
+# ALLOWED_HOSTS is set or no access key is (local mode); in remote mode the key protects.
+HOST_CHECK = "ALLOWED_HOSTS" in os.environ or not ACCESS_KEY
 ALLOWED_HOSTS = {h.strip().lower() for h in
                  os.environ.get("ALLOWED_HOSTS", "127.0.0.1,localhost,[::1]").split(",") if h.strip()}
 WARNING_PREFIX = "⚠ "
@@ -320,6 +335,16 @@ def host_allowed(host_header):
     return host in ALLOWED_HOSTS
 
 
+def split_key(path):
+    """Remote mode: ("/suggest", True) for "/k/<right key>/suggest", (path, False) otherwise."""
+    if not path.startswith("/k/"):
+        return path, False
+    key, _, rest = path[3:].partition("/")
+    if not hmac.compare_digest(key.encode(), ACCESS_KEY.encode()):
+        return path, False
+    return "/" + rest, True
+
+
 OPENSEARCH_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
   <ShortName>gitlab-quickopen</ShortName>
@@ -332,49 +357,77 @@ OPENSEARCH_XML = """<?xml version="1.0" encoding="UTF-8"?>
 
 HOME_HTML = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>gitlab-quickopen</title>
-<link rel="search" type="application/opensearchdescription+xml" title="gitlab-quickopen" href="/opensearch.xml">
-<style>body{{font:16px system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem}}
-input{{font:inherit;width:100%;padding:.5rem}}</style></head>
+<meta name="referrer" content="no-referrer">
+<link rel="search" type="application/opensearchdescription+xml" title="gitlab-quickopen" href="{base}/opensearch.xml">
+<style>body{{font:16px system-ui,sans-serif;max-width:46rem;margin:4rem auto;padding:0 1rem;line-height:1.5}}
+input{{font:inherit;width:100%;padding:.5rem;box-sizing:border-box}}
+code{{background:#8882;padding:.1rem .3rem;border-radius:4px;word-break:break-all}}</style></head>
 <body><h1>gitlab-quickopen</h1>
-<form action="/go"><input name="q" autofocus placeholder="Jump to a project on {gitlab}"></form>
-<p>{count} projects indexed. Add gitlab-quickopen as a search engine from your browser's address bar.</p>
+<form action="{base}/go"><input name="q" autofocus placeholder="Jump to a project on {gitlab}"></form>
+<p>{count} projects indexed.</p>
+<h2>Add it to your launcher</h2>
+<p>Search URL: <code>{base}/go?q={{query}}</code><br>
+Suggestion URL: <code>{base}/suggest?q={{query}}</code></p>
+<p>Browsers: add gitlab-quickopen as a search engine from the address bar.</p>
+{remote_note}
 </body></html>
 """
 
+REMOTE_NOTE = "<p><strong>These URLs contain your access key: treat them like a password.</strong></p>"
+
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "gitlab-quickopen/" + __version__
+    server_version = "gitlab-quickopen"
 
     def do_GET(self):
-        if not host_allowed(self.headers.get("Host")):
-            self.send_error(403, "Host not allowed")
+        if HOST_CHECK and not host_allowed(self.headers.get("Host")):
+            self.send_error(403, "Host not allowed (set ALLOWED_HOSTS, or ACCESS_KEY to host it on a server)")
             return
         url = urllib.parse.urlsplit(self.path)
+        path, keyed = split_key(url.path) if ACCESS_KEY else (url.path, True)
+        if not keyed:
+            if path == "/health":  # uptime checks, no details
+                self.send_json({"status": "ok" if INDEX.snapshot() else "loading"},
+                               status=200 if INDEX.snapshot() else 503)
+            else:
+                self.send_error(404)
+            return
+        if ACCESS_KEY and path == "/" and not url.path.endswith("/"):
+            self.redirect(url.path + "/")
+            return
         q = urllib.parse.parse_qs(url.query).get("q", [""])[0].strip()
-        base = "http://" + self.headers.get("Host")
-        if url.path == "/":
-            self.send_body(HOME_HTML.format(gitlab=escape(GITLAB_URL), count=len(INDEX.snapshot())),
+        base = self.base_url() + (f"/k/{ACCESS_KEY}" if ACCESS_KEY else "")
+        if path == "/":
+            self.send_body(HOME_HTML.format(base=escape(base), gitlab=escape(GITLAB_URL),
+                                            count=len(INDEX.snapshot()),
+                                            remote_note=REMOTE_NOTE if ACCESS_KEY else ""),
                            "text/html; charset=utf-8")
-        elif url.path == "/opensearch.xml":
+        elif path == "/opensearch.xml":
             self.send_body(OPENSEARCH_XML.format(base=escape(base), gitlab=escape(GITLAB_URL)),
                            "application/opensearchdescription+xml")
-        elif url.path == "/suggest":
+        elif path == "/suggest":
             items = [p.path for _, p in search(INDEX.snapshot(), q)]
             w = warning()
             if w:
                 items.insert(0, w)
             self.send_json([q, items])
-        elif url.path == "/go":
+        elif path == "/go":
             self.redirect(go_target(q))
-        elif url.path == "/health":
-            self.send_json({"version": __version__, "projects": len(INDEX.snapshot()), "refreshed_at": INDEX.refreshed_at,
-                            "last_error": INDEX.last_error,
+        elif path == "/health":
+            self.send_json({"version": __version__, "projects": len(INDEX.snapshot()),
+                            "refreshed_at": INDEX.refreshed_at, "last_error": INDEX.last_error,
                             "token_expires_at": INDEX.token_expires_at,
                             "token_days_left": token_days_left(),
                             "projects_opened": len(USAGE.counts)},
                            status=200 if INDEX.snapshot() else 503)
         else:
             self.send_error(404)
+
+    def base_url(self):
+        if PUBLIC_URL:
+            return PUBLIC_URL
+        proto = (self.headers.get("X-Forwarded-Proto") or "http").split(",")[0].strip().lower()
+        return ("https" if proto == "https" else "http") + "://" + (self.headers.get("Host") or "localhost")
 
     def send_json(self, obj, status=200):
         self.send_body(json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8", status)
@@ -383,6 +436,7 @@ class Handler(BaseHTTPRequestHandler):
         body = text.encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", content_type)
+        self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -391,6 +445,7 @@ class Handler(BaseHTTPRequestHandler):
     def redirect(self, location):
         self.send_response(302)
         self.send_header("Location", location)
+        self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Length", "0")
         self.end_headers()
 
@@ -425,12 +480,16 @@ def log(msg):
 def main():
     if not GITLAB_TOKEN:
         raise SystemExit("GITLAB_TOKEN is not set")
+    if ACCESS_KEY and not KEY_PATTERN.fullmatch(ACCESS_KEY):
+        raise SystemExit("ACCESS_KEY must be at least 32 characters of A-Z a-z 0-9 _ -; generate one with: "
+                         "python -c \"import secrets; print(secrets.token_urlsafe(32))\"")
     if not MEMBERSHIP and urllib.parse.urlsplit(GITLAB_URL).hostname == "gitlab.com":
         raise SystemExit("GITLAB_MEMBERSHIP=false on gitlab.com would index every public project")
     load_cache()
     USAGE.load()
     threading.Thread(target=refresh_loop, daemon=True).start()
-    log(f"gitlab-quickopen {__version__} listening on :{PORT}, {GITLAB_URL}, {'member' if MEMBERSHIP else 'all visible'} projects")
+    log(f"gitlab-quickopen {__version__} listening on :{PORT}, {GITLAB_URL}, {'member' if MEMBERSHIP else 'all visible'} projects, "
+        f"{'remote mode (access key set)' if ACCESS_KEY else 'local mode'}")
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
 
 
