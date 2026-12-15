@@ -7,3 +7,5 @@ obj/
 .vs/
 AppPackages/
 BundleArtifacts/
+*.msixbundle
+bundle_mapping.txt

@@ -15,16 +15,15 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Microsoft Store identity (Partner Center, Product identity): keep in step with Package.appxmanifest -->
+    <AppxPackageIdentityName>alainlim.GitLabQuickOpen</AppxPackageIdentityName>
+    <AppxPackagePublisher>CN=37B13BCF-A5F0-4F66-A5C9-A4E00CE02F8A</AppxPackagePublisher>
+    <AppxPackageVersion>1.2.0.0</AppxPackageVersion>
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="Assets\SplashScreen.scale-200.png" />
-    <Content Include="Assets\LockScreenLogo.scale-200.png" />
-    <Content Include="Assets\Square150x150Logo.scale-200.png" />
-    <Content Include="Assets\Square44x44Logo.scale-200.png" />
-    <Content Include="Assets\Square44x44Logo.targetsize-24_altform-unplated.png" />
-    <Content Include="Assets\StoreLogo.png" />
-    <Content Include="Assets\Wide310x150Logo.scale-200.png" />
+    <Content Include="Assets\**\*.png" />
   </ItemGroup>
 
   <ItemGroup>

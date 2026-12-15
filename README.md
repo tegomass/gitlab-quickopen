@@ -45,6 +45,7 @@ It also learns: the projects you open most come first among equally good matches
 - **Enter jumps straight to the project** when there is one best match, otherwise to GitLab search.
 - **Read-only token**: needs only `read_api`, which can never write to GitLab.
 - **Private**: on your PC it listens on 127.0.0.1 only and refuses foreign `Host` headers (DNS rebinding); on a server it answers only behind a secret access key, over HTTPS. No query logs, no calls to anything but your GitLab.
+- **PowerToys Command Palette extension**: results as you type, with or without the service (it can read GitLab directly, token in Windows Credential Manager).
 - **Runs anywhere**: a local Docker container, any VPS with one command (`./deploy.sh`, automatic HTTPS), or Render with one click.
 - **Token expiry warning** as the first suggestion, 14 days before your token expires.
 - **One Python file, no dependencies**, in a small read-only, non-root container.
@@ -55,6 +56,7 @@ gitlab-quickopen answers in the [OpenSearch suggestions](https://github.com/dewi
 
 | Tool | Setup |
 | --- | --- |
+| [PowerToys Command Palette](https://learn.microsoft.com/windows/powertoys/command-palette/overview) (Windows) | Install **GitLab Quick Open** from the Microsoft Store. It uses this service (default: `http://127.0.0.1:8765`), or reads GitLab directly with its own token: no Docker needed. See [extensions/cmdpal](extensions/cmdpal/README.md). |
 | [Listary](https://www.listary.com/) (Windows) | Options → Features → Web Search → add an engine.<br>URL: `http://127.0.0.1:8765/go?q={query}`<br>Suggestions: Custom, `http://127.0.0.1:8765/suggest?q={query}` |
 | Firefox | Open `http://127.0.0.1:8765`, then add gitlab-quickopen from the address bar: the page advertises an OpenSearch engine (`/opensearch.xml`) with suggestions. |
 | Chrome, Edge, Brave | Settings → Search engine → Manage search engines and site search → Site search → Add.<br>URL: `http://127.0.0.1:8765/go?q=%s`, shortcut e.g. `gl`. Enter jumps to the best match. |
@@ -142,6 +144,7 @@ On a server, all of these are under `/k/<ACCESS_KEY>`, except a bare `/health` t
 | Endpoint | Returns |
 | --- | --- |
 | `/suggest?q=pgs` | `["pgs", ["group/project", ...]]`, best first |
+| `/projects?q=pgs` | `{"query", "warning", "projects": [{"path", "name", "web_url"}, ...]}`, best first (used by the Command Palette extension) |
 | `/go?q=...` | redirect to the project (exact path or single best match, counted as an open), else to GitLab search |
 | `/health` | version, project count, last refresh, last error, token expiry (503 until the first list is loaded) |
 | `/opensearch.xml` | OpenSearch description for browsers |
@@ -177,9 +180,15 @@ python -m unittest -v test_app    # no install needed
 
 The demo GIF is drawn from sample projects with the real ranking code: `pip install pillow`, then `python docs/make_demo.py`.
 
+The Command Palette extension (C#) lives in [extensions/cmdpal](extensions/cmdpal/README.md). Its ranking is a port of `app.py`: both are tested against the same cases, [tests/ranking_cases.json](tests/ranking_cases.json) (`python tests/make_ranking_cases.py` regenerates them, on purpose only).
+
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Privacy
+
+No telemetry, no account, nothing sent anywhere but your GitLab: see [PRIVACY.md](PRIVACY.md).
 
 ## License
 

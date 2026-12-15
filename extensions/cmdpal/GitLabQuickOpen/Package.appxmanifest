@@ -8,15 +8,15 @@
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap uap3 rescap">
 
-  <!-- Name and Publisher are replaced by the Microsoft Store identity when publishing. -->
+  <!-- Microsoft Store identity (Partner Center, Product identity): keep in step with the .csproj -->
   <Identity
-    Name="GitLabQuickOpen"
-    Publisher="CN=tegomass"
+    Name="alainlim.GitLabQuickOpen"
+    Publisher="CN=37B13BCF-A5F0-4F66-A5C9-A4E00CE02F8A"
     Version="1.2.0.0" />
 
   <Properties>
     <DisplayName>GitLab Quick Open</DisplayName>
-    <PublisherDisplayName>tegomass</PublisherDisplayName>
+    <PublisherDisplayName>alainlim</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
