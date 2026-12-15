@@ -3,6 +3,7 @@ and any other OpenSearch client.
 
 Endpoints (under /k/<ACCESS_KEY> when an access key is set, for hosting on a server):
   /suggest?q=...    OpenSearch suggestions: ["q", ["group/project", ...]]
+  /projects?q=...   the same matches with name and web URL, plus the warning (Command Palette extension)
   /go?q=...         redirect to the project (exact path or single best match), else GitLab search
   /health           JSON status: project count, last refresh, token expiry
   /opensearch.xml   OpenSearch description, to add gitlab-quickopen as a browser search engine
@@ -25,7 +26,7 @@ import urllib.request
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 def env(name, default):
     """Environment variable, the default when unset or empty (hosting forms often send empty values)."""
@@ -411,6 +412,10 @@ class Handler(BaseHTTPRequestHandler):
             if w:
                 items.insert(0, w)
             self.send_json([q, items])
+        elif path == "/projects":
+            self.send_json({"query": q, "warning": warning(),
+                            "projects": [{"path": p.path, "name": p.name, "web_url": p.web_url}
+                                         for _, p in search(INDEX.snapshot(), q)]})
         elif path == "/go":
             self.redirect(go_target(q))
         elif path == "/health":

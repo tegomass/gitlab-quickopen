@@ -142,6 +142,18 @@ class Http(unittest.TestCase):
         self.assertEqual(q, "pgsi")
         self.assertEqual(items[0], "Payment_Gateway_Service_Infrastructure/Payment_Gateway_Service_Infrastructure")
 
+    def test_projects_endpoint(self):
+        status, ctype, body = self.get("/projects?q=pgsi")
+        self.assertEqual(status, 200)
+        d = json.loads(body)
+        self.assertEqual(d["query"], "pgsi")
+        self.assertIsNone(d["warning"])
+        self.assertEqual(d["projects"][0], {
+            "path": "Payment_Gateway_Service_Infrastructure/Payment_Gateway_Service_Infrastructure",
+            "name": "Payment_Gateway_Service_Infrastructure",
+            "web_url": "https://gitlab.example/Payment_Gateway_Service_Infrastructure/"
+                       "Payment_Gateway_Service_Infrastructure"})
+
     def test_opensearch_description(self):
         status, ctype, body = self.get("/opensearch.xml", host=f"localhost:{self.port}")
         self.assertEqual(status, 200)
@@ -163,6 +175,21 @@ class Http(unittest.TestCase):
             self.assertFalse(app.host_allowed(h), h)
 
 
+class SharedRankingCases(unittest.TestCase):
+    """tests/ranking_cases.json: the same file the C# port of the ranking is tested against."""
+
+    def test_cases(self):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests", "ranking_cases.json")
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        projects = [Project(p["path"], p["name"], "", p["last_activity_at"]) for p in data["projects"]]
+        for case in data["cases"]:
+            with self.subTest(query=case["query"], usage=case["usage"]):
+                got = [[p.path, s] for s, p in search(projects, case["query"], limit=data["limit"],
+                                                          usage=case["usage"])]
+                self.assertEqual(got, case["expected"])
+
+
 KEY = "k" * 20 + "_-AbC0123456789xyz"
 
 
@@ -177,7 +204,7 @@ class Remote(Http):
         app.ACCESS_KEY, app.HOST_CHECK = self.saved
 
     # the local-mode tests of Http do not apply here
-    test_suggest = test_opensearch_description = test_home_links_opensearch = None
+    test_suggest = test_opensearch_description = test_home_links_opensearch = test_projects_endpoint = None
     test_foreign_host_refused = None
 
     def test_keyed_suggest(self):
