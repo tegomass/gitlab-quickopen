@@ -1,31 +1,33 @@
 <div align="center">
 
-# gitlab-quickopen
+# quickopen-for-gitlab
 
-**Jump to any GitLab project from your launcher or browser, in a few keystrokes.**<br>
+**Jump to any GitLab™ project from your launcher or browser, in a few keystrokes.**<br>
 Fuzzy, acronym-aware search suggestions for gitlab.com or your self-hosted GitLab, served from your PC or your own server.
 
-[![CI](https://github.com/tegomass/gitlab-quickopen/actions/workflows/ci.yml/badge.svg)](https://github.com/tegomass/gitlab-quickopen/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/tegomass/gitlab-quickopen)](https://github.com/tegomass/gitlab-quickopen/releases/latest)
-[![License: MIT](https://img.shields.io/github/license/tegomass/gitlab-quickopen)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/tegomass/gitlab-quickopen?style=flat)](https://github.com/tegomass/gitlab-quickopen/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/tegomass/gitlab-quickopen)](https://github.com/tegomass/gitlab-quickopen/commits/main)
+<sub>Not affiliated, endorsed, sponsored, or approved with or by GitLab Inc. GITLAB is a trademark of GitLab Inc. in the United States and other countries and regions.</sub>
+
+[![CI](https://github.com/tegomass/quickopen-for-gitlab/actions/workflows/ci.yml/badge.svg)](https://github.com/tegomass/quickopen-for-gitlab/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/tegomass/quickopen-for-gitlab)](https://github.com/tegomass/quickopen-for-gitlab/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/tegomass/quickopen-for-gitlab)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/tegomass/quickopen-for-gitlab?style=flat)](https://github.com/tegomass/quickopen-for-gitlab/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/tegomass/quickopen-for-gitlab)](https://github.com/tegomass/quickopen-for-gitlab/commits/main)
 <br>
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Zero dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)
-[![Docker image](https://img.shields.io/badge/ghcr.io-gitlab--quickopen-2496ED?logo=docker&logoColor=white)](https://github.com/tegomass/gitlab-quickopen/pkgs/container/gitlab-quickopen)
+[![Docker image](https://img.shields.io/badge/ghcr.io-quickopen--for--gitlab-2496ED?logo=docker&logoColor=white)](https://github.com/tegomass/quickopen-for-gitlab/pkgs/container/quickopen-for-gitlab)
 ![Token: read-only](https://img.shields.io/badge/token-read__api_only-blueviolet)
 ![Runs locally or on your server](https://img.shields.io/badge/runs_on-localhost_|_your_server-555)
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/tegomass/gitlab-quickopen)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/tegomass/quickopen-for-gitlab)
 
-![gitlab-quickopen demo: typing pgs suggests Payment_Gateway_Service_Infrastructure first, then graph man, tfmod and web](docs/demo.gif)
+![quickopen-for-gitlab demo: typing pgs suggests Payment_Gateway_Service_Infrastructure first, then graph man, tfmod and web](docs/demo.gif)
 
 </div>
 
 ## Why
 
-Opening a GitLab project usually means a browser tab, GitLab's search box and the exact words of its name. gitlab-quickopen answers from your launcher or address bar as you type, and it understands how you remember projects:
+Opening a GitLab project usually means a browser tab, GitLab's search box and the exact words of its name. quickopen-for-gitlab answers from your launcher or address bar as you type, and it understands how you remember projects:
 
 | You type | You get | Because |
 | --- | --- | --- |
@@ -52,24 +54,24 @@ It also learns: the projects you open most come first among equally good matches
 
 ## Works with
 
-gitlab-quickopen answers in the [OpenSearch suggestions](https://github.com/dewitt/opensearch/blob/master/mediawiki/Specifications/OpenSearch/Extensions/Suggestions/1.1/Draft%201.wiki) format (`["query", ["suggestion", ...]]`), so any tool that takes a custom suggestion URL can use it.
+quickopen-for-gitlab answers in the [OpenSearch suggestions](https://github.com/dewitt/opensearch/blob/master/mediawiki/Specifications/OpenSearch/Extensions/Suggestions/1.1/Draft%201.wiki) format (`["query", ["suggestion", ...]]`), so any tool that takes a custom suggestion URL can use it.
 
 | Tool | Setup |
 | --- | --- |
-| [PowerToys Command Palette](https://learn.microsoft.com/windows/powertoys/command-palette/overview) (Windows) | Install **GitLab Quick Open** from the Microsoft Store. It uses this service (default: `http://127.0.0.1:8765`), or reads GitLab directly with its own token: no Docker needed. See [extensions/cmdpal](extensions/cmdpal/README.md). |
+| [PowerToys Command Palette](https://learn.microsoft.com/windows/powertoys/command-palette/overview) (Windows) | Install **Quick Open for GitLab** from the Microsoft Store. It uses this service (default: `http://127.0.0.1:8765`), or reads GitLab directly with its own token: no Docker needed. See [extensions/cmdpal](extensions/cmdpal/README.md). |
 | [Listary](https://www.listary.com/) (Windows) | Options → Features → Web Search → add an engine.<br>URL: `http://127.0.0.1:8765/go?q={query}`<br>Suggestions: Custom, `http://127.0.0.1:8765/suggest?q={query}` |
-| Firefox | Open `http://127.0.0.1:8765`, then add gitlab-quickopen from the address bar: the page advertises an OpenSearch engine (`/opensearch.xml`) with suggestions. |
+| Firefox | Open `http://127.0.0.1:8765`, then add quickopen-for-gitlab from the address bar: the page advertises an OpenSearch engine (`/opensearch.xml`) with suggestions. |
 | Chrome, Edge, Brave | Settings → Search engine → Manage search engines and site search → Site search → Add.<br>URL: `http://127.0.0.1:8765/go?q=%s`, shortcut e.g. `gl`. Enter jumps to the best match. |
 | Anything else | Search URL `http://127.0.0.1:8765/go?q=…`, suggestion URL `http://127.0.0.1:8765/suggest?q=…` |
 
 ## Quick start
 
 1. Create a GitLab personal access token with the **`read_api` scope only** and an expiry of up to a year: GitLab → Preferences (User settings) → Access tokens.
-2. Get gitlab-quickopen and configure it:
+2. Get quickopen-for-gitlab and configure it:
 
    ```sh
-   git clone https://github.com/tegomass/gitlab-quickopen.git
-   cd gitlab-quickopen
+   git clone https://github.com/tegomass/quickopen-for-gitlab.git
+   cd quickopen-for-gitlab
    cp .env.example .env    # set GITLAB_TOKEN, and GITLAB_URL for a self-hosted GitLab
    ```
 
@@ -85,35 +87,35 @@ gitlab-quickopen answers in the [OpenSearch suggestions](https://github.com/dewi
 
 It restarts with Docker. The first load takes one or two seconds per hundred projects; after that, suggestions come from the cache, even right after a restart.
 
-**Published image:** `docker run -d --name gitlab-quickopen --restart unless-stopped --env-file .env -p 127.0.0.1:8765:8000 -v gitlab-quickopen:/data ghcr.io/tegomass/gitlab-quickopen:latest`
+**Published image:** `docker run -d --name quickopen-for-gitlab --restart unless-stopped --env-file .env -p 127.0.0.1:8765:8000 -v quickopen-for-gitlab:/data ghcr.io/tegomass/quickopen-for-gitlab:latest`
 
 **Without Docker:** `GITLAB_TOKEN=... CACHE_PATH=./projects.json python app.py` (Python 3.13, nothing to install), port 8000.
 
 ## Host it on a server
 
-Rather not run Docker on your PC? Host gitlab-quickopen on a server and use it from every machine. Launchers and browsers can only call a URL, without a password or header, so a server instance answers only under a secret path: `https://quickopen.example.com/k/<access key>/suggest?q=…`. Anything else gets a 404.
+Rather not run Docker on your PC? Host quickopen-for-gitlab on a server and use it from every machine. Launchers and browsers can only call a URL, without a password or header, so a server instance answers only under a secret path: `https://quickopen.example.com/k/<access key>/suggest?q=…`. Anything else gets a 404.
 
 ### Any VPS, with automatic HTTPS
 
 Needs a Linux server with Docker and the Compose plugin, ports 80 and 443 open, and a DNS name pointing to it.
 
 ```sh
-git clone https://github.com/tegomass/gitlab-quickopen.git
-cd gitlab-quickopen
+git clone https://github.com/tegomass/quickopen-for-gitlab.git
+cd quickopen-for-gitlab
 ./deploy.sh
 ```
 
-`deploy.sh` asks for the domain, your GitLab URL and token (hidden), generates the access key, writes `.env` (readable by you only) and starts gitlab-quickopen behind [Caddy](https://caddyserver.com/), which gets and renews a Let's Encrypt certificate by itself (`compose.vps.yaml`). It then prints your search and suggestion URLs. Run it again to update: it keeps `.env`, pulls the new image and restarts.
+`deploy.sh` asks for the domain, your GitLab URL and token (hidden), generates the access key, writes `.env` (readable by you only) and starts quickopen-for-gitlab behind [Caddy](https://caddyserver.com/), which gets and renews a Let's Encrypt certificate by itself (`compose.vps.yaml`). It then prints your search and suggestion URLs. Run it again to update: it keeps `.env`, pulls the new image and restarts.
 
 ### Render, in one click
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/tegomass/gitlab-quickopen)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/tegomass/quickopen-for-gitlab)
 
 Fill in `GITLAB_URL`, `GITLAB_TOKEN` and `ACCESS_KEY` (generate one with `python -c "import secrets; print(secrets.token_urlsafe(32))"`), then open `https://<your-service>.onrender.com/k/<ACCESS_KEY>/` for your URLs. On Render's free plan the service sleeps after 15 minutes without requests: the first suggestion after a pause takes a while, and the project list is reloaded from GitLab (a few seconds). A paid instance stays awake.
 
 ### Anywhere else
 
-Run the image `ghcr.io/tegomass/gitlab-quickopen:1` (port 8000) behind any HTTPS reverse proxy, with `ACCESS_KEY` set. The proxy should pass `Host` and `X-Forwarded-Proto`, or set `PUBLIC_URL`. Mount `/data` to keep the project cache and open counts across restarts.
+Run the image `ghcr.io/tegomass/quickopen-for-gitlab:1` (port 8000) behind any HTTPS reverse proxy, with `ACCESS_KEY` set. The proxy should pass `Host` and `X-Forwarded-Proto`, or set `PUBLIC_URL`. Mount `/data` to keep the project cache and open counts across restarts.
 
 Your URLs: open `https://<your host>/k/<ACCESS_KEY>/`, the page lists them ready to copy.
 
@@ -162,7 +164,7 @@ For each word you type, the best of these, highest first:
 6. substring of the name, then of the path
 7. letters in order in the path, adjacent letters scoring higher
 
-Several words must all match. Within the same level, the projects you open most through `/go` come first (a small bonus that never lifts a project above a better match), then the most recent activity. Open counts are stored in `usage.json` on the `cache` volume and never leave your machine; reset them with `docker compose exec gitlab-quickopen rm /data/usage.json` and a restart.
+Several words must all match. Within the same level, the projects you open most through `/go` come first (a small bonus that never lifts a project above a better match), then the most recent activity. Open counts are stored in `usage.json` on the `cache` volume and never leave your machine; reset them with `docker compose exec quickopen-for-gitlab rm /data/usage.json` and a restart.
 
 ## Security
 
@@ -189,6 +191,10 @@ Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBU
 ## Privacy
 
 No telemetry, no account, nothing sent anywhere but your GitLab: see [PRIVACY.md](PRIVACY.md).
+
+## Trademark
+
+quickopen-for-gitlab is an independent open-source project. It is not affiliated, endorsed, sponsored, or approved with or by GitLab Inc. GITLAB is a trademark of GitLab Inc. in the United States and other countries and regions.
 
 ## License
 

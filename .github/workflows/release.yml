@@ -23,7 +23,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/${{ github.repository_owner }}/gitlab-quickopen
+          images: ghcr.io/${{ github.repository_owner }}/quickopen-for-gitlab
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
@@ -42,7 +42,7 @@ jobs:
     runs-on: windows-latest
     defaults:
       run:
-        working-directory: extensions/cmdpal/GitLabQuickOpen
+        working-directory: extensions/cmdpal/QuickOpenForGitLab
         shell: pwsh
     steps:
       - uses: actions/checkout@v7
@@ -55,8 +55,8 @@ jobs:
           [xml]$m = Get-Content Package.appxmanifest
           $v = $m.Package.Identity.Version
           if ($v -ne "$tag.0") { throw "Package.appxmanifest version $v does not match release $tag (expected $tag.0)" }
-          if ((Select-String -Path GitLabQuickOpen.csproj -Pattern "<AppxPackageVersion>$([regex]::Escape($v))</AppxPackageVersion>" -Quiet) -ne $true) {
-            throw "GitLabQuickOpen.csproj AppxPackageVersion does not match $v" }
+          if ((Select-String -Path QuickOpenForGitLab.csproj -Pattern "<AppxPackageVersion>$([regex]::Escape($v))</AppxPackageVersion>" -Quiet) -ne $true) {
+            throw "QuickOpenForGitLab.csproj AppxPackageVersion does not match $v" }
           "VERSION=$v" >> $env:GITHUB_ENV
       - name: Build x64 and ARM64 packages
         run: |
@@ -71,9 +71,9 @@ jobs:
           $files = Get-ChildItem AppPackages -Recurse -Filter *.msix
           $lines = @("[Files]") + ($files | ForEach-Object { "`"$($_.FullName)`" `"$($_.Name)`"" })
           Set-Content bundle_mapping.txt $lines
-          & $makeappx.FullName bundle /o /f bundle_mapping.txt /p "GitLabQuickOpen_${env:VERSION}_Bundle.msixbundle"
+          & $makeappx.FullName bundle /o /f bundle_mapping.txt /p "QuickOpenForGitLab_${env:VERSION}_Bundle.msixbundle"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v7
         with:
           name: store-bundle
-          path: extensions/cmdpal/GitLabQuickOpen/*.msixbundle
+          path: extensions/cmdpal/QuickOpenForGitLab/*.msixbundle

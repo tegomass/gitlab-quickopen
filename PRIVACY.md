@@ -1,6 +1,6 @@
 # Privacy policy
 
-gitlab-quickopen (the service, and the "GitLab Quick Open" extension for PowerToys Command Palette) collects no personal data. There is no telemetry, no analytics and no account.
+quickopen-for-gitlab (the service, and the "Quick Open for GitLab" extension for PowerToys Command Palette) collects no personal data. There is no telemetry, no analytics and no account.
 
 ## What it reads, and where it goes
 
@@ -13,7 +13,7 @@ gitlab-quickopen (the service, and the "GitLab Quick Open" extension for PowerTo
 The service and the extension only talk to:
 
 - the GitLab instance you configure (gitlab.com or your own), to read the project list;
-- in the extension's service mode, the gitlab-quickopen service whose URL you configure.
+- in the extension's service mode, the quickopen-for-gitlab service whose URL you configure.
 
 Nothing is sent to the authors or to any third party. Search queries are not logged.
 
@@ -24,4 +24,4 @@ Nothing is sent to the authors or to any third party. Search queries are not log
 
 ## Contact
 
-Questions: open an issue at https://github.com/tegomass/gitlab-quickopen/issues.
+Questions: open an issue at https://github.com/tegomass/quickopen-for-gitlab/issues.

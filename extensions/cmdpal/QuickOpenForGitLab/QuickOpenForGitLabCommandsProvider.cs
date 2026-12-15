@@ -1,18 +1,18 @@
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 
-namespace GitLabQuickOpen;
+namespace QuickOpenForGitLab;
 
-public sealed partial class GitLabQuickOpenCommandsProvider : CommandProvider, IDisposable
+public sealed partial class QuickOpenForGitLabCommandsProvider : CommandProvider, IDisposable
 {
     private readonly SettingsManager _settings = new();
     private readonly Engine _engine;
     private readonly SearchPage _searchPage;
     private readonly ICommandItem[] _commands;
 
-    public GitLabQuickOpenCommandsProvider()
+    public QuickOpenForGitLabCommandsProvider()
     {
-        DisplayName = "GitLab Quick Open";
+        DisplayName = "Quick Open for GitLab";
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
         Settings = _settings.Settings;
 
@@ -23,7 +23,7 @@ public sealed partial class GitLabQuickOpenCommandsProvider : CommandProvider, I
         [
             new CommandItem(_searchPage)
             {
-                Title = "GitLab Quick Open",
+                Title = "Quick Open for GitLab",
                 Subtitle = "Jump to a GitLab project",
                 MoreCommands =
                 [

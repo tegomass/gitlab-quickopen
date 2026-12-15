@@ -1,4 +1,4 @@
-"""gitlab-quickopen: fuzzy search suggestions for your GitLab projects, for Listary, browsers
+"""quickopen-for-gitlab: fuzzy search suggestions for your GitLab projects, for Listary, browsers
 and any other OpenSearch client.
 
 Endpoints (under /k/<ACCESS_KEY> when an access key is set, for hosting on a server):
@@ -6,7 +6,7 @@ Endpoints (under /k/<ACCESS_KEY> when an access key is set, for hosting on a ser
   /projects?q=...   the same matches with name and web URL, plus the warning (Command Palette extension)
   /go?q=...         redirect to the project (exact path or single best match), else GitLab search
   /health           JSON status: project count, last refresh, token expiry
-  /opensearch.xml   OpenSearch description, to add gitlab-quickopen as a browser search engine
+  /opensearch.xml   OpenSearch description, to add quickopen-for-gitlab as a browser search engine
   /                 search box, the URLs to set in a launcher, and the OpenSearch link
 
 Standard library only. Configuration through environment variables (see .env.example).
@@ -26,7 +26,7 @@ import urllib.request
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 
 def env(name, default):
     """Environment variable, the default when unset or empty (hosting forms often send empty values)."""
@@ -234,7 +234,7 @@ USAGE = Usage()
 def gitlab_get(path):
     req = urllib.request.Request(GITLAB_URL + "/api/v4/" + path,
                                  headers={"PRIVATE-TOKEN": GITLAB_TOKEN,
-                                          "User-Agent": "gitlab-quickopen/" + __version__})
+                                          "User-Agent": "quickopen-for-gitlab/" + __version__})
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.load(resp), resp.headers
 
@@ -348,7 +348,7 @@ def split_key(path):
 
 OPENSEARCH_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
-  <ShortName>gitlab-quickopen</ShortName>
+  <ShortName>quickopen-for-gitlab</ShortName>
   <Description>Jump to a GitLab project ({gitlab})</Description>
   <InputEncoding>UTF-8</InputEncoding>
   <Url type="text/html" method="get" template="{base}/go?q={{searchTerms}}"/>
@@ -357,19 +357,19 @@ OPENSEARCH_XML = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 HOME_HTML = """<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>gitlab-quickopen</title>
+<html lang="en"><head><meta charset="utf-8"><title>quickopen-for-gitlab</title>
 <meta name="referrer" content="no-referrer">
-<link rel="search" type="application/opensearchdescription+xml" title="gitlab-quickopen" href="{base}/opensearch.xml">
+<link rel="search" type="application/opensearchdescription+xml" title="quickopen-for-gitlab" href="{base}/opensearch.xml">
 <style>body{{font:16px system-ui,sans-serif;max-width:46rem;margin:4rem auto;padding:0 1rem;line-height:1.5}}
 input{{font:inherit;width:100%;padding:.5rem;box-sizing:border-box}}
 code{{background:#8882;padding:.1rem .3rem;border-radius:4px;word-break:break-all}}</style></head>
-<body><h1>gitlab-quickopen</h1>
+<body><h1>quickopen-for-gitlab</h1>
 <form action="{base}/go"><input name="q" autofocus placeholder="Jump to a project on {gitlab}"></form>
 <p>{count} projects indexed.</p>
 <h2>Add it to your launcher</h2>
 <p>Search URL: <code>{base}/go?q={{query}}</code><br>
 Suggestion URL: <code>{base}/suggest?q={{query}}</code></p>
-<p>Browsers: add gitlab-quickopen as a search engine from the address bar.</p>
+<p>Browsers: add quickopen-for-gitlab as a search engine from the address bar.</p>
 {remote_note}
 </body></html>
 """
@@ -378,7 +378,7 @@ REMOTE_NOTE = "<p><strong>These URLs contain your access key: treat them like a 
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "gitlab-quickopen"
+    server_version = "quickopen-for-gitlab"
 
     def do_GET(self):
         if HOST_CHECK and not host_allowed(self.headers.get("Host")):
@@ -493,7 +493,7 @@ def main():
     load_cache()
     USAGE.load()
     threading.Thread(target=refresh_loop, daemon=True).start()
-    log(f"gitlab-quickopen {__version__} listening on :{PORT}, {GITLAB_URL}, {'member' if MEMBERSHIP else 'all visible'} projects, "
+    log(f"quickopen-for-gitlab {__version__} listening on :{PORT}, {GITLAB_URL}, {'member' if MEMBERSHIP else 'all visible'} projects, "
         f"{'remote mode (access key set)' if ACCESS_KEY else 'local mode'}")
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
 

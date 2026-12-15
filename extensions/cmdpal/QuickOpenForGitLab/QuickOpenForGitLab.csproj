@@ -2,7 +2,7 @@
   <!-- Based on the Command Palette extension template of PowerToys v0.102 -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <RootNamespace>GitLabQuickOpen</RootNamespace>
+    <RootNamespace>QuickOpenForGitLab</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
 
     <WindowsSdkPackageVersion>10.0.26100.68-preview</WindowsSdkPackageVersion>
@@ -17,9 +17,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
 
     <!-- Microsoft Store identity (Partner Center, Product identity): keep in step with Package.appxmanifest -->
-    <AppxPackageIdentityName>alainlim.GitLabQuickOpen</AppxPackageIdentityName>
+    <AppxPackageIdentityName>alainlim.QuickOpenforGitLab</AppxPackageIdentityName>
     <AppxPackagePublisher>CN=37B13BCF-A5F0-4F66-A5C9-A4E00CE02F8A</AppxPackagePublisher>
-    <AppxPackageVersion>1.2.0.0</AppxPackageVersion>
+    <AppxPackageVersion>1.2.1.0</AppxPackageVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -43,7 +43,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\GitLabQuickOpen.Core\GitLabQuickOpen.Core.csproj" />
+    <ProjectReference Include="..\QuickOpenForGitLab.Core\QuickOpenForGitLab.Core.csproj" />
   </ItemGroup>
 
   <PropertyGroup Condition="'$(DisableHasPackageAndPublishMenuAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">

@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 
-namespace GitLabQuickOpen.Core;
+namespace QuickOpenForGitLab.Core;
 
-/// <summary>Service mode: asks a gitlab-quickopen service (local or on a server) for matches.</summary>
+/// <summary>Service mode: asks a quickopen-for-gitlab service (local or on a server) for matches.</summary>
 public sealed class ServiceClient(HttpClient http)
 {
     /// <summary>
@@ -37,7 +37,7 @@ public sealed class ServiceClient(HttpClient http)
         {
             throw new HttpRequestException(
                 "the service has no /projects endpoint: check the URL (and the access key), " +
-                "or update gitlab-quickopen to 1.2 or later", null, HttpStatusCode.NotFound);
+                "or update quickopen-for-gitlab to 1.2 or later", null, HttpStatusCode.NotFound);
         }
 
         response.EnsureSuccessStatusCode();

@@ -1,6 +1,6 @@
 {
   "profiles": {
-    "GitLabQuickOpen (Package)": {
+    "QuickOpenForGitLab (Package)": {
       "commandName": "MsixPackage",
       "doNotLaunchApp": true
     }

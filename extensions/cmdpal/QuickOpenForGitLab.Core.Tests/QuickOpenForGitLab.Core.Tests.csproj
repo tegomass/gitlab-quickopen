@@ -14,7 +14,7 @@
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\GitLabQuickOpen.Core\GitLabQuickOpen.Core.csproj" />
+    <ProjectReference Include="..\QuickOpenForGitLab.Core\QuickOpenForGitLab.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- The same file the Python tests use (repository root /tests). -->

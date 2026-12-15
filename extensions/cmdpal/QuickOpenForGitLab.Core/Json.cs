@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace GitLabQuickOpen.Core;
+namespace QuickOpenForGitLab.Core;
 
 // Source-generated JSON (the extension is trimmed / AOT-compiled: no reflection).
 internal sealed record GitLabProjectDto(

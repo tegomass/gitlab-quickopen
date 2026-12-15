@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace GitLabQuickOpen.Core;
+namespace QuickOpenForGitLab.Core;
 
 /// <summary>
 /// C# port of the ranking of the Python service (app.py: words_of, prefix_chain,

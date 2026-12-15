@@ -1,4 +1,4 @@
-namespace GitLabQuickOpen.Core;
+namespace QuickOpenForGitLab.Core;
 
 /// <summary>A GitLab project, with the lower-cased forms the ranking compares.</summary>
 public sealed class ProjectEntry

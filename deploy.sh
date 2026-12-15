@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy gitlab-quickopen on this server behind Caddy (automatic HTTPS).
+# Deploy quickopen-for-gitlab on this server behind Caddy (automatic HTTPS).
 #   1. point a DNS name (A/AAAA record) at this server, open ports 80 and 443
 #   2. ./deploy.sh
 # Writes .env (mode 600) on the first run; later runs reuse it and just update and restart.
@@ -56,7 +56,7 @@ for _ in $(seq 1 60); do
     base="https://$domain/k/$key"
     cat <<EOF
 
-gitlab-quickopen is up. These URLs contain your access key: treat them like a password.
+quickopen-for-gitlab is up. These URLs contain your access key: treat them like a password.
 
   Home page       $base/
   Search URL      $base/go?q={query}

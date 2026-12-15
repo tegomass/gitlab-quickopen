@@ -1,8 +1,8 @@
 using System.Net;
-using GitLabQuickOpen.Core;
+using QuickOpenForGitLab.Core;
 using Xunit;
 
-namespace GitLabQuickOpen.Core.Tests;
+namespace QuickOpenForGitLab.Core.Tests;
 
 public class ClientTests
 {

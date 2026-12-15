@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 
-namespace GitLabQuickOpen.Core;
+namespace QuickOpenForGitLab.Core;
 
 /// <summary>Thrown when GitLab refuses the token (HTTP 401).</summary>
 public sealed class TokenRejectedException() : Exception("GitLab refused the token (HTTP 401)");

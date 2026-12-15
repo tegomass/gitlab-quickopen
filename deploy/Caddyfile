@@ -1,4 +1,4 @@
-# HTTPS in front of gitlab-quickopen: Caddy gets and renews the Let's Encrypt certificate itself.
+# HTTPS in front of quickopen-for-gitlab: Caddy gets and renews the Let's Encrypt certificate itself.
 # No access log: the URLs contain the access key.
 {$DOMAIN} {
 	encode zstd gzip

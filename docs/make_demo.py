@@ -1,4 +1,4 @@
-"""Render docs/demo.gif: a launcher search box using gitlab-quickopen's real ranking on sample projects.
+"""Render docs/demo.gif: a launcher search box using quickopen-for-gitlab's real ranking on sample projects.
 
 Needs Pillow (pip install pillow). Run from the repository root: python docs/make_demo.py
 """
@@ -44,7 +44,7 @@ W, H = 900, 470
 BG, PANEL, BORDER = (24, 26, 33), (36, 39, 48), (58, 62, 75)
 TEXT, DIM, ACCENT, SELECT = (232, 234, 240), (140, 146, 160), (252, 109, 38), (54, 59, 74)
 FONTS = "C:/Windows/Fonts/"
-CHIP = "gitlab-quickopen"
+CHIP = "quickopen-for-gitlab"
 
 
 def font(name, size):

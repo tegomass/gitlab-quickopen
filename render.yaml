@@ -1,7 +1,7 @@
 # Render Blueprint: the "Deploy to Render" button in the README reads this file.
 services:
   - type: web
-    name: gitlab-quickopen
+    name: quickopen-for-gitlab
     runtime: docker
     plan: free
     healthCheckPath: /health

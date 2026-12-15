@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 ORANGE = (252, 109, 38, 255)
 WHITE = (255, 255, 255, 255)
 HERE = os.path.dirname(os.path.abspath(__file__))
-ASSETS = os.path.join(HERE, "..", "GitLabQuickOpen", "Assets")
+ASSETS = os.path.join(HERE, "..", "QuickOpenForGitLab", "Assets")
 S = 1024  # drawing size, scaled down with LANCZOS
 
 

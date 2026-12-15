@@ -1,7 +1,7 @@
-using GitLabQuickOpen.Core;
+using QuickOpenForGitLab.Core;
 using Xunit;
 
-namespace GitLabQuickOpen.Core.Tests;
+namespace QuickOpenForGitLab.Core.Tests;
 
 public sealed class StoreTests : IDisposable
 {
@@ -60,9 +60,9 @@ public sealed class StoreTests : IDisposable
 
     [Theory]
     [InlineData(false, "2027-12-15", 365, null)]
-    [InlineData(false, "2026-12-29", 14, "⚠ gitlab-quickopen: token expires in 14 days, renew it")]
+    [InlineData(false, "2026-12-29", 14, "⚠ quickopen-for-gitlab: token expires in 14 days, renew it")]
     [InlineData(false, null, null, null)]
-    [InlineData(true, "2027-12-15", 365, "⚠ gitlab-quickopen: token invalid or revoked, renew it")]
+    [InlineData(true, "2027-12-15", 365, "⚠ quickopen-for-gitlab: token invalid or revoked, renew it")]
     public void Warnings_match_the_service(bool rejected, string? expires, int? days, string? expected)
     {
         var today = new DateOnly(2026, 12, 15);

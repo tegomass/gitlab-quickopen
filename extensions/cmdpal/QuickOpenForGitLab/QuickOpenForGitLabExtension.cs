@@ -1,15 +1,15 @@
 using System.Runtime.InteropServices;
 using Microsoft.CommandPalette.Extensions;
 
-namespace GitLabQuickOpen;
+namespace QuickOpenForGitLab;
 
-[Guid("9D2A49D8-AE23-41ED-9649-2D8CE524AF68")]
-public sealed partial class GitLabQuickOpenExtension : IExtension, IDisposable
+[Guid("64350ADB-8597-4501-B1D0-8585E6A1E1DA")]
+public sealed partial class QuickOpenForGitLabExtension : IExtension, IDisposable
 {
     private readonly ManualResetEvent _extensionDisposedEvent;
-    private readonly GitLabQuickOpenCommandsProvider _provider = new();
+    private readonly QuickOpenForGitLabCommandsProvider _provider = new();
 
-    public GitLabQuickOpenExtension(ManualResetEvent extensionDisposedEvent)
+    public QuickOpenForGitLabExtension(ManualResetEvent extensionDisposedEvent)
     {
         _extensionDisposedEvent = extensionDisposedEvent;
     }

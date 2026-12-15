@@ -10,12 +10,12 @@
 
   <!-- Microsoft Store identity (Partner Center, Product identity): keep in step with the .csproj -->
   <Identity
-    Name="alainlim.GitLabQuickOpen"
+    Name="alainlim.QuickOpenforGitLab"
     Publisher="CN=37B13BCF-A5F0-4F66-A5C9-A4E00CE02F8A"
-    Version="1.2.0.0" />
+    Version="1.2.1.0" />
 
   <Properties>
-    <DisplayName>GitLab Quick Open</DisplayName>
+    <DisplayName>Quick Open for GitLab</DisplayName>
     <PublisherDisplayName>alainlim</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -34,7 +34,7 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="GitLab Quick Open"
+        DisplayName="Quick Open for GitLab"
         Description="Jump to any GitLab project from Command Palette, with fuzzy, acronym-aware search."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
@@ -46,21 +46,21 @@
       <Extensions>
         <com:Extension Category="windows.comServer">
           <com:ComServer>
-            <com:ExeServer Executable="GitLabQuickOpen.exe" Arguments="-RegisterProcessAsComServer" DisplayName="GitLab Quick Open">
-              <com:Class Id="9D2A49D8-AE23-41ED-9649-2D8CE524AF68" DisplayName="GitLab Quick Open" />
+            <com:ExeServer Executable="QuickOpenForGitLab.exe" Arguments="-RegisterProcessAsComServer" DisplayName="Quick Open for GitLab">
+              <com:Class Id="64350ADB-8597-4501-B1D0-8585E6A1E1DA" DisplayName="Quick Open for GitLab" />
             </com:ExeServer>
           </com:ComServer>
         </com:Extension>
         <uap3:Extension Category="windows.appExtension">
           <uap3:AppExtension Name="com.microsoft.commandpalette"
-            Id="GitLabQuickOpen"
+            Id="QuickOpenForGitLab"
             PublicFolder="Public"
-            DisplayName="GitLab Quick Open"
+            DisplayName="Quick Open for GitLab"
             Description="Jump to any GitLab project, with fuzzy, acronym-aware search.">
             <uap3:Properties>
               <CmdPalProvider>
                 <Activation>
-                  <CreateInstance ClassId="9D2A49D8-AE23-41ED-9649-2D8CE524AF68" />
+                  <CreateInstance ClassId="64350ADB-8597-4501-B1D0-8585E6A1E1DA" />
                 </Activation>
                 <SupportedInterfaces>
                   <Commands/>

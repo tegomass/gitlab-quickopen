@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 
-namespace GitLabQuickOpen;
+namespace QuickOpenForGitLab;
 
 /// <summary>Masked token input (Adaptive Card); the token goes to Windows Credential Manager only.</summary>
 internal sealed partial class SetTokenPage : ContentPage
@@ -68,6 +68,6 @@ internal sealed partial class SetTokenForm : FormContent
         _engine.RefreshNow();
         return CommandResult.ShowToast(_engine.Settings.Mode == Mode.Direct
             ? "Token saved. Loading your GitLab projects..."
-            : "Token saved. Switch \"Where projects come from\" to \"Directly from GitLab\" in the settings to use it.");
+            : "Token saved. Turn on \"Read GitLab directly\" in the settings to use it.");
     }
 }

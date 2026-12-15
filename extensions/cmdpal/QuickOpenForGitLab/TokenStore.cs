@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using Windows.Security.Credentials;
 
-namespace GitLabQuickOpen;
+namespace QuickOpenForGitLab;
 
 /// <summary>
 /// The direct-mode token, in Windows Credential Manager (PasswordVault): encrypted for the Windows
@@ -9,7 +9,7 @@ namespace GitLabQuickOpen;
 /// </summary>
 internal static class TokenStore
 {
-    private const string Resource = "gitlab-quickopen";
+    private const string Resource = "quickopen-for-gitlab";
 
     public static string? Get(string gitLabUrl)
     {

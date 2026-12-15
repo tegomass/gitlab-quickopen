@@ -1,8 +1,8 @@
 services:
-  gitlab-quickopen:
+  quickopen-for-gitlab:
     build: .
-    image: gitlab-quickopen:local
-    container_name: gitlab-quickopen
+    image: quickopen-for-gitlab:local
+    container_name: quickopen-for-gitlab
     restart: unless-stopped
     env_file: .env
     ports:

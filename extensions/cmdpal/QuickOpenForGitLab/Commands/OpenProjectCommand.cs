@@ -1,7 +1,7 @@
-using GitLabQuickOpen.Core;
+using QuickOpenForGitLab.Core;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 
-namespace GitLabQuickOpen;
+namespace QuickOpenForGitLab;
 
 internal sealed partial class OpenProjectCommand(Engine engine, ProjectEntry project) : InvokableCommand
 {
@@ -48,7 +48,7 @@ internal sealed partial class RefreshCommand(Engine engine) : InvokableCommand
     {
         if (engine.Settings.Mode == Mode.Service)
         {
-            return CommandResult.ShowToast("In service mode, the gitlab-quickopen service refreshes the list itself (hourly)");
+            return CommandResult.ShowToast("In service mode, the quickopen-for-gitlab service refreshes the list itself (hourly)");
         }
 
         engine.RefreshNow();

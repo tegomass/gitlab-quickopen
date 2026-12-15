@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace GitLabQuickOpen.Core;
+namespace QuickOpenForGitLab.Core;
 
 /// <summary>
 /// Direct mode: the project list in memory, saved to disk so it is usable at once after a restart,

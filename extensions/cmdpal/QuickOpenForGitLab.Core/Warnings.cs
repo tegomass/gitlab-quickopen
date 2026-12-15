@@ -1,4 +1,4 @@
-namespace GitLabQuickOpen.Core;
+namespace QuickOpenForGitLab.Core;
 
 /// <summary>Same rule as warning() in app.py: a revoked token, or one expiring within warnDays.</summary>
 public static class Warnings
@@ -14,12 +14,12 @@ public static class Warnings
     {
         if (tokenRejected)
         {
-            return Prefix + "gitlab-quickopen: token invalid or revoked, renew it";
+            return Prefix + "quickopen-for-gitlab: token invalid or revoked, renew it";
         }
 
         var days = DaysLeft(expiresAt, today);
         return days is not null && days <= warnDays
-            ? Prefix + $"gitlab-quickopen: token expires in {days} days, renew it"
+            ? Prefix + $"quickopen-for-gitlab: token expires in {days} days, renew it"
             : null;
     }
 }

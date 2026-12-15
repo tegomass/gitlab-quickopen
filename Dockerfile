@@ -1,5 +1,5 @@
 FROM python:3.13-slim
-LABEL org.opencontainers.image.source="https://github.com/tegomass/gitlab-quickopen" \
+LABEL org.opencontainers.image.source="https://github.com/tegomass/quickopen-for-gitlab" \
       org.opencontainers.image.description="Fuzzy search suggestions for your GitLab projects" \
       org.opencontainers.image.licenses="MIT"
 RUN useradd --system --uid 10001 --no-create-home app \

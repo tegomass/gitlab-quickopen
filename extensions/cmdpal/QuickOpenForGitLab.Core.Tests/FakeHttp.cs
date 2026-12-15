@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text;
 
-namespace GitLabQuickOpen.Core.Tests;
+namespace QuickOpenForGitLab.Core.Tests;
 
 /// <summary>Answers requests from a function, and records them.</summary>
 internal sealed class FakeHttp(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler

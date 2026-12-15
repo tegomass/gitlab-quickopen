@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using GitLabQuickOpen.Core;
+using QuickOpenForGitLab.Core;
 
-namespace GitLabQuickOpen;
+namespace QuickOpenForGitLab;
 
 internal enum SearchStatus
 {
@@ -33,7 +33,7 @@ internal sealed partial class Engine : IDisposable
     public Engine(SettingsManager settings)
     {
         Settings = settings;
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("gitlab-quickopen-cmdpal/1.2");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("quickopen-for-gitlab-cmdpal/1.2");
         _service = new ServiceClient(_http);
         var dir = SettingsManager.DataDirectory();
         _cache = new ProjectCache(new GitLabClient(_http), Path.Combine(dir, "projects.json"), RefreshInterval);
@@ -68,7 +68,7 @@ internal sealed partial class Engine : IDisposable
                 }
 
                 return new SearchOutcome(SearchStatus.Error, [],
-                    Message: $"Can't reach gitlab-quickopen at {ServiceClient.NormalizeBase(Settings.ServiceUrl)}: {e.Message}");
+                    Message: $"Can't reach quickopen-for-gitlab at {ServiceClient.NormalizeBase(Settings.ServiceUrl)}: {e.Message}");
             }
         }
 

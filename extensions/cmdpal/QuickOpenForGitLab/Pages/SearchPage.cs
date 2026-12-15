@@ -1,8 +1,8 @@
-using GitLabQuickOpen.Core;
+using QuickOpenForGitLab.Core;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 
-namespace GitLabQuickOpen;
+namespace QuickOpenForGitLab;
 
 /// <summary>The list that updates as you type.</summary>
 internal sealed partial class SearchPage : DynamicListPage, IDisposable
@@ -21,7 +21,7 @@ internal sealed partial class SearchPage : DynamicListPage, IDisposable
         _engine = engine;
         _setTokenPage = setTokenPage;
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
-        Title = "GitLab Quick Open";
+        Title = "Quick Open for GitLab";
         Name = "Search";
         PlaceholderText = "Search your GitLab projects: acronyms (pgs), word starts (graph man), letters in order";
         _engine.ProjectsChanged += (_, _) => Search(SearchText);
@@ -93,7 +93,7 @@ internal sealed partial class SearchPage : DynamicListPage, IDisposable
                     Subtitle = $"Direct mode reads {_engine.Settings.GitLabUrl} with a read_api personal access token",
                     Icon = WarningIcon,
                 });
-                items.Add(SettingsItem("Or use a gitlab-quickopen service instead"));
+                items.Add(SettingsItem("Or use a quickopen-for-gitlab service instead"));
                 break;
             case SearchStatus.Loading:
                 items.Add(new ListItem(new NoOpCommand())
@@ -139,7 +139,7 @@ internal sealed partial class SearchPage : DynamicListPage, IDisposable
     private ListItem SettingsItem(string title) => new(_engine.Settings.Settings.SettingsPage)
     {
         Title = title,
-        Subtitle = "Command Palette settings, Extensions, GitLab Quick Open",
+        Subtitle = "Command Palette settings, Extensions, Quick Open for GitLab",
         Icon = new IconInfo("\uE713"), // Settings
     };
 }

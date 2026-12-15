@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace GitLabQuickOpen.Core;
+namespace QuickOpenForGitLab.Core;
 
 /// <summary>How many times each project was opened (direct mode), in a local JSON file.</summary>
 public sealed class UsageStore(string filePath)
